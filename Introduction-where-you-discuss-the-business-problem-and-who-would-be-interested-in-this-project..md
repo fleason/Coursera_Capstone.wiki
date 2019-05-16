@@ -6,3 +6,5 @@ Most apartment search applications like Craig's List and Apartment List categori
 
 If drinking is your thing, then how do you choose the best neighborhoods?  I propose studying which neighborhoods have the most drinking establishments and establishing a Drunk Score similar to a Walk Score, Transit Score and Bike Score used by apartment hunting apps. This will be similar to a Walk Score but only take into consideration Bars, Lounges, Restaurants, Clubs, Cafes, where alcohol is served. I will not include package retail. Anyone can drink at home. 
 
+I've included Seattle and Portland because they are very similar and someone moving to the Pacific Northwest would probably consider both.  The Portland Timbers and their fans make living in Portland intolerable. No amount of drinking can compensate for their inferiority to the Seattle Sounders. But character of the citizenry is beyond the scope of this analysis.  
+
