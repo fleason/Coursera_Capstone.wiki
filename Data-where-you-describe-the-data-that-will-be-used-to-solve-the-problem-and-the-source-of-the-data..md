@@ -14,6 +14,8 @@ Luckily, both states also provide neighborhood information as well. Seattle prov
 
 But Portland provides LAMBERT CONIC CONFORMAL which will need to be converted.  
 
+![PortlandRegions](https://github.com/fleason/Coursera_Capstone/blob/master/PortlandRegions.PNG)
+
 If I were generating an API similar to traditional Walk Score apps, I would be able to provide the model with the latitude longitude of a specific apartment building and generate a Drunk score.  But instead, I will use the location data of the center of the neighborhoods in order to come up with a neighborhood score.  
 
 I will also need to make an assumption what is a drunken stumble distance. I will use a half mile for my initial analysis but may change that based on the results. 
