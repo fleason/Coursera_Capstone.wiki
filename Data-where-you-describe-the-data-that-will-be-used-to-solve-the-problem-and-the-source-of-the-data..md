@@ -1,7 +1,7 @@
 For the purposes of this study, Foresquare is not specific enough.  For example, there is a Starbucks next to me where they also serve craft beer and wine. Or a Whole Foods will have a beer or wine tasting bar.  I will get the information about locations from the respective state agencies:
 1. [Washington State Liquor and Cannabis Board](https://lcb.wa.gov/)
 
-![WAOnPrem](https://drive.google.com/open?id=18JQBDZO_8Jx_jKUD95TM4RXTf4oJuU6F)
+![WAOnPrem](https://github.com/fleason/Coursera_Capstone/blob/master/WAOnPrem.PNG)
 
 2. [Oregon Liquor Control Commission](https://www.oregon.gov/olcc/pages/index.aspx)
 
