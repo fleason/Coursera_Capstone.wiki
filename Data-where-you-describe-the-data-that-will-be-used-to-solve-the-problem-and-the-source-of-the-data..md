@@ -5,7 +5,7 @@ For the purposes of this study, Foresquare is not specific enough.  For example,
 
 2. [Oregon Liquor Control Commission](https://www.oregon.gov/olcc/pages/index.aspx)
 
-![ORLicenses](https://drive.google.com/open?id=13KUaYvyxOOkRavgRBhX_86Ljg0eZvw3O)
+![ORLicenses](https://github.com/fleason/Coursera_Capstone/blob/master/OLCCLicenses.PNG)
 
 It turns out both states have a downloadable excel file indicating the license holders.  Both these files have addresses but do not have latitude longitude.  I will need to convert that information.
 
