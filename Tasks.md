@@ -2,12 +2,19 @@
 1. Limit to King and Multnomah counties, respectively.
 1. For each Seattle and Portland, download shapefile with neighborhood information.
 1. Identify centroid for each neighborhood.
+1. Save in COS
 1. Geocode lat long for each drinking establishment.
-* Split df into chunks of 100.
+* Sign up for paid queries.
+* Split df into chunks of 150.
+* Re-index
+* Eliminate duplicates
 * Extract a list of addresses to be passed to ArcGIS
 * Run in succession
+* Restore duplicates
 * Merge results back into df fragments
+* Save all fields
 * Rejoin fragments
+* Reduce Columns
 * Convert to geopandas with point description.
 1. With a starting point of each geographical centroid, optimize the distance to the most drinking establishments.  K-Means
 1. Verify that the clustered centroid is still within the neighborhood boundaries. If it is not, then the clustering had drawn the centroid outside the neighborhood boundary and that neighborhood would not be considered a good place to live.
