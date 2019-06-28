@@ -1,7 +1,7 @@
 1. For each Seattle and Portland, download liquor license database.
 1. Limit to King and Multnomah counties, respectively.
 1. For each Seattle and Portland, download shapefile with neighborhood information.
-_1. Identify centroid for each neighborhood._
+1. _Identify centroid for each neighborhood._
 1. Save in COS
 1. Geocode lat long for each drinking establishment.
 * Sign up for paid queries.
