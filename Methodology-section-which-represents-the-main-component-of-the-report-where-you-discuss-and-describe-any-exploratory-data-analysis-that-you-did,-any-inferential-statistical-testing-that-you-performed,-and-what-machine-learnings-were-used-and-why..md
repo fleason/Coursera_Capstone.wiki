@@ -47,3 +47,5 @@ Probably the most frustrating technical issue was getting ArcGIS and Geopandas t
 
 As a result of these environment building issues, I had to figure out how to store results in Cloud Object Storage.  Another learning curve.
 
+
+
