@@ -60,7 +60,9 @@ Created Pandas Dataframe.  Eliminated unnecessary columns.  Reduced the file to 
 
 `WA_KING['Premises'] = WA_KING['Loc Address'].astype(str) + ' , ' +  WA_KING['Loc City'] + ' , ' + WA_KING['Loc St']`
 `WA_KING.head()`
-![King County Drinking Establishments](WA_KING.PNG)
+
+![King County Drinking Establishments](https://github.com/fleason/Coursera_Capstone/blob/master/WA_KING.PNG)
+
 
 
 
