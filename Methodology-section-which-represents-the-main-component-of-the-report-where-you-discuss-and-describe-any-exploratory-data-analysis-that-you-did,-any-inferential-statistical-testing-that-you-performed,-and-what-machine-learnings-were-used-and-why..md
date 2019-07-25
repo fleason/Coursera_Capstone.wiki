@@ -6,6 +6,8 @@ I had created a [task list](https://github.com/fleason/Coursera_Capstone/wiki/Ta
 
 whereas K-Means was not apropos.  Also after playing around with epsilon (distance) and min_samples, I got to 12 clusters that made sense given my understanding of the neighborhoods.  
 
+Of note, I have created many notebooks where I do some work and then write the results to Cloud Object Storage (COS.)  I then read those files into other notebooks.  So there is not one notebook which runs straight through.  Also, because of fits and starts, some of the relevant notebooks have abandoned, duplicated, or repetitively re-used code that does not flow sequentially from top to bottom.  I have provided links to the code.  And have highlighted key code and results in this discussion.  But I have not completely commented the code itself.  
+
 ## Technical Difficulties
 Because both Washington and Oregon used ArcGIS as a repository for their neighborhood and liquor licensing files, and becuase IBM has a formal relationship with ESRI, I decided to use ESRI ArcGIS for my Geocoding.  I signed up for a developer account and used the service to geocode King County.  This was a steep learning curve.  And there were account issues that delayed my proceeding with the geocoding for a week or so.  
 
@@ -45,7 +47,21 @@ Probably the most frustrating technical issue was getting ArcGIS and Geopandas t
 >
 > `#- pip:`
 
-As a result of these environment building issues, I had to figure out how to store results in Cloud Object Storage.  Another learning curve.
+As a result of these environment building issues, I had to figure out how to store results in Cloud Object Storage.  Another learning curve.  
+
+# Process
+
+## Downloading from liquor licensing public records
+### [Notebook](https://github.com/fleason/Coursera_Capstone/blob/master/Notebook%20to%20COS.ipynb)
+
+`!wget -O OnPremise.xls https://lcb.wa.gov/sites/default/files/publications/Public_Records/2019/On%20Premise.xls`
+
+Created Pandas Dataframe.  Eliminated unnecessary columns.  Reduced the file to King County only.  And then created a column called "Premises" which concatenated the address fields which will be used for geocoding:
+
+`WA_KING['Premises'] = WA_KING['Loc Address'].astype(str) + ' , ' +  WA_KING['Loc City'] + ' , ' + WA_KING['Loc St']`
+`WA_KING.head()`
+![King County Drinking Establishments](WA_KING.PNG)
+
 
 
 
