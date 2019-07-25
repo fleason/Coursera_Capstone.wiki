@@ -211,3 +211,105 @@ Some initial observations:
 * Not all the drinking establishments are located in defined Neighborhoods.  So the King County Neighborhood file is not comprehensive of the entire geography.
 * Only a few neighborhoods or locations have a significant number of drinking establishments within walking distance.  
 
+## Clustering
+
+There are (more complex) methods to do geographical clustering that take into consideration streets, highways, natural boundaries, etc.  In this case, I am only looking for Euclidean distance since walking through urban streets is less restrictive than driving.  The proper method for Euclidean distance is haversine.  The DBSCAN function takes maximum distance and minimum number of locations to do clustering.  The input is in form of an array.  Here is sample code:
+
+```
+coords = WA_gdf_1.as_matrix(columns=['lat', 'long'])
+kms_per_radian = 6371.0088
+epsilon = 0.4 / kms_per_radian
+db = DBSCAN(eps=epsilon, min_samples=30, algorithm='ball_tree', metric='haversine').fit(np.radians(coords))
+cluster_labels = db.labels_
+num_clusters = len(set(cluster_labels))
+clusters = pd.Series([coords[cluster_labels == n] for n in range(num_clusters)])
+print('Number of clusters: {}'.format(num_clusters))
+```
+
+`clusters` is a list of point pairs (or tuples) for each of the calculated clusters.  In order to visualize the results of clustering, I plotted the centroid of each cluster on the map.  The code for calculating centroid:
+
+```
+df_clustercentroids = pd.DataFrame.from_records([x for x in centroid_points], columns =['lat', 'long']) 
+print(df_clustercentroids)  
+```
+
+```
+          lat        long
+0   47.615335 -122.199263
+1   47.612883 -122.334210
+2   47.650800 -122.351912
+3   47.667484 -122.383431
+4   47.676001 -122.205941
+5   47.561816 -122.386412
+6   47.672389 -122.121365
+7   47.466851 -122.341594
+8   47.690262 -122.355755
+9   47.660345 -122.314018
+10  47.479522 -122.207797
+11  47.661440 -122.337205
+12  47.447715 -122.297815
+```
+
+
+Here are some maps:
+
+### Max Distance = 1/2 mile, Minimum Number in cluster = 10
+
+![Max Distance = 1/2 mile, Minimum Number = 10](https://github.com/fleason/Coursera_Capstone/blob/master/King_County_Cent.png)
+
+### Max Distance = .37 mile, Minimum Number in cluster = 20
+
+![Max Distance = .37 mile, Minimum Number = 20](https://github.com/fleason/Coursera_Capstone/blob/master/King_County_Cent2.png)
+
+### Max Distance = 1/4 mile, Minimum Number in cluster = 30
+
+![Max Distance = 1/4 mile, Minimum Number = 30](https://github.com/fleason/Coursera_Capstone/blob/master/King_County_Cent3.png)
+
+This final clustering shows 13 clusters which seemed like the right number of candidates to determine best neighborhood.  If I count the number of drinking establishments of the 13 clusters it is overwhelmingly obvious that the second cluster is the largest.
+
+```
+print(len(clustersub[0]))
+print(len(clustersub[1]))
+print(len(clustersub[2]))
+print(len(clustersub[3]))
+print(len(clustersub[4]))
+print(len(clustersub[5]))
+print(len(clustersub[6]))
+print(len(clustersub[7]))
+print(len(clustersub[8]))
+print(len(clustersub[9]))
+print(len(clustersub[10]))
+print(len(clustersub[11]))
+print(len(clustersub[12]))
+```
+
+```
+141
+1010
+68
+104
+53
+49
+56
+44
+37
+54
+33
+44
+32
+```
+
+And it turns out, the centroid of that cluster (47.612883 -122.334210) is in the Central Business District.  CenturyLink Plaza, to be exact.  Here is a plot of that cluster and the Central Business District neighborhood.
+
+```
+ax1 = plt.subplot(121, projection=gcrs.AlbersEqualArea(central_latitude=47.5, central_longitude=-122.1))
+geoplot.polyplot(gdf_CBD_Shape, ax=ax1, projection=gcrs.AlbersEqualArea())
+geoplot.pointplot(gdf_Central_Business_District, projection=gcrs.AlbersEqualArea(),
+               edgecolor='white', linewidth=0.5, zorder=10,
+               ax=ax1)
+plt.title("Central Business District Drinking Establishments")
+plt.savefig("CBD_Locations.png", bbox_inches='tight', pad_inches=0)
+```
+
+![CBD Locations](https://github.com/fleason/Coursera_Capstone/blob/master/CBD_Locations.png)
+
