@@ -159,8 +159,55 @@ Finally I wanted to save my geodataframe to COS.  I needed to save it as JSON fi
 WA_gdf_1.to_file("WA_gdf_1.geojson", driver="GeoJSON")
 ```
 
+# GeoPlot and Clustering
+## [Notebook](https://github.com/fleason/Coursera_Capstone/blob/master/GeoPandas%20with%20ArcGIS.ipynb)
 
+Now that the Drinking Establishment information is cleaned up, it's time to see what we're working with.  First I need to download the neighborhoods file from King County.  I used the ArcGIS API.  It turns out that this was kept in ESRIJSON driver which is supported by fiona 1.8.6.  Geopandas loads 1.8.4 by default.  So I had to install fiona via `!pip` after the environment was built.  Here is the download:
 
+```
+url = "https://gisdata.kingcounty.gov/arcgis/rest/services/OpenDataPortal/transportation___base/MapServer/384/query?where=1%3D1&outFields=*&outSR=4326&f=json"
+data = requests.get(url)
+b = bytes(data.content)
+with fiona.BytesCollection(b) as f:
+    crs = f.crs
+    df_SEA = geopandas.GeoDataFrame.from_features(f, crs=crs)
+    print(df_SEA.head())
+```
 
+```
+       NEIGHBORHOOD_NAME  NEIGH_NUM  OBJECTID    SHAPE_Area  SHAPE_Length  \
+0    University District         37         1  4.948493e+07  40436.205860   
+1            Wallingford         38         2  4.210762e+07  32080.778300   
+2               Interbay        101         3  3.372042e+07  59930.630161   
+3  West Campus - Fed Way        227         4  6.639272e+07  36341.429112   
+4         Berkshire Glen        245         5  7.048653e+06  10597.297569   
 
+                                            geometry  
+0  POLYGON ((-122.3189590288485 47.67250069638226...  
+1  POLYGON ((-122.346114180476 47.66505276831814,...  
+2  POLYGON ((-122.397942744914 47.66481700558359,...  
+3  POLYGON ((-122.348030734308 47.3151893486264, ...  
+4  POLYGON ((-122.1764963769378 47.32992973688438...  
+```
+
+Here I created a scatter plot of all the locations and the neighborhoods:
+
+```
+fig = plt.figure(figsize=(60,36))
+plt.rcParams['figure.figsize'] = (60,36)
+ax1 = plt.subplot(121, projection=gcrs.AlbersEqualArea(central_latitude=47.5, central_longitude=-122.1))
+geoplot.polyplot(df_SEA, ax=ax1, projection=gcrs.AlbersEqualArea())
+geoplot.pointplot(WA_gdf_1, projection=gcrs.AlbersEqualArea(),
+               edgecolor='white', linewidth=0.5, zorder=10,
+               ax=ax1)
+plt.title("Drinking Establishments in King County")
+plt.savefig("King_County_Dist.png", bbox_inches='tight', pad_inches=0)
+```
+
+![Distribution](https://github.com/fleason/Coursera_Capstone/blob/master/King_County_Dist.png)
+
+Some initial observations:
+
+* Not all the drinking establishments are located in defined Neighborhoods.  So the King County Neighborhood file is not comprehensive of the entire geography.
+* Only a few neighborhoods or locations have a significant number of drinking establishments within walking distance.  
 
