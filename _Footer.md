@@ -1,1 +1,1 @@
-Click [here](https://github.com/fleason/Coursera_Capstone/wiki/Best-Seattle-Neighborhood-for-Drinkers) to return to main section.
+Click [here](https://github.com/fleason/Coursera_Capstone/wiki/0. Best-Seattle-Neighborhood-for-Drinkers) to return to main section.
