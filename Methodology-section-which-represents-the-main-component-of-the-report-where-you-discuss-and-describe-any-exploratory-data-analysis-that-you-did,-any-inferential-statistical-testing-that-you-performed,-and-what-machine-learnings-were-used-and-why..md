@@ -102,6 +102,62 @@ Next, I needed to merge the geocoded information with the original Drinking Esta
 
 I uploaded the merged file to COS as a csv.
 
+# Reviewing Geocoded Data
+## [Notebook](https://github.com/fleason/Coursera_Capstone/blob/master/GeoPandas.ipynb)
+
+You wouldn't expect all the geocoded information form ArcGIS to be accurate.  
+
+![Merged Locations](https://github.com/fleason/Coursera_Capstone/blob/master/Merged.PNG)
+
+First I convert the dataframe to a geodataframe using Geopandas.  This converts the `long` and `lat` columns to location objects.  The `crs` provides the spacial reference to actual locations on earth.   
+
+```
+geometry = [Point(xy) for xy in zip(WA_KING_merge["long"],WA_KING_merge["lat"] )]
+crs = {'init': 'epsg:2285'} #http://www.spatialreference.org/ref/epsg/2285/
+WA_gdf = GeoDataFrame(WA_KING_merge,crs=crs, geometry=geometry)
+```
+
+Then I look to see that a `long` and `lat` was assigned to each location.
+
+```
+missing_data = WA_gdf.isnull()
+for column in missing_data.columns.values.tolist():
+    print(column)
+    print (missing_data[column].value_counts())
+    print("")
+```
+```
+long
+False    4152
+Name: long, dtype: int64
+
+lat
+False    4152
+Name: lat, dtype: int64
+```
+
+So I'm good there.  Then I did some analysis of the range of `long` and `lat`.  I used the box plot.  It turns out there were some extreme outliers so I eliminated all the entries that were outside the reasonable range of King County.  Here is some sample code:
+
+```
+sns.boxplot(x=WA_gdf_1['lat'])
+```
+![Boxplot](https://github.com/fleason/Coursera_Capstone/blob/master/boxplot.PNG)
+
+```
+WA_gdf_1 = WA_gdf_1.drop(WA_gdf_1[(WA_gdf_1['lat'] >= 48.0) | (WA_gdf_1['lat'] <= 47.0) | (WA_gdf_1['long'] >= -121.6)].index)
+```
+
+And then eliminate any entry that ArcGIS did not flag as "King County."
+
+```
+WA_gdf_1 = WA_gdf.drop(WA_gdf[(WA_gdf['attributes.Subregion'] != 'King County')].index)
+```
+
+Finally I wanted to save my geodataframe to COS.  I needed to save it as JSON file.  GeoJSON retains the geocoded object.
+
+```
+WA_gdf_1.to_file("WA_gdf_1.geojson", driver="GeoJSON")
+```
 
 
 
