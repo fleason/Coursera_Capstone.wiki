@@ -1,1 +1,7 @@
 Besides the learning curves and technical difficulties, I spent a fair amount of time learning code.  As I proceeded, it became obvious that I was learning and implementing new technology that didn't end up being apropos to the goal of the project.  Also, whereas the geocoding information in ESRI was thorough and reliable, the neighborhood shapefile from King County was not comprehensive.  I needed to adjust my approach constantly.  
+
+For example, the State of Washington database was exclusively retail public houses.  Conversely, the Oregon database included retail locations.  I needed to create a dictionary of licensing codes and do a look-up to eliminate retail locations.  
+
+Another reason I didn't include Portland in the analysis is I don't think the licensing data would be normalized between Seattle and Portland.  Washington and Oregon have different laws so it isn't necessarily comparing apples to apples.  
+
+And finally, a more comprehensive approach to the problem would be to include public transportation and ride hailing services in the calculation.  There are some neighborhoods that may not be as walkable but are an easy light rail ride from a location with plenty of drinking establishments.  
