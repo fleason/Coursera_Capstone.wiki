@@ -15,37 +15,24 @@ I also decided to use Geopandas and Geoplot for my data wrangling.  These were a
 
 Probably the most frustrating technical issue was getting ArcGIS and Geopandas to load in IBM Watson Studio Notebook.  Whereas the Coursera modules explained how to use `!conda` and `!pip` to load packages, Watson Studio provides custom environments where your modules are automatically loaded at initiation of the runtime.  Even then there was an open source conflict loading geopandas 0.5.1 and fiona 1.8.6 in Watson Studio.  After opening a case with IBM I was able to resolve the conflict by loading geopandas 0.5.1 via the custom environment and then using `!pip` to load fiona 1.8.6.  
 
-> `channels: `
->
-> `- conda-forge`
->
-> `- defaults `
->
-> `# Please add conda packages here `
->
-> `dependencies: `
->
-> `#- fiona=1.8.6`
->
-> `- geopandas=0.5.1`
->
-> `- geoplot=0.3.0 `
->
-> `- pysal=1.14.4 `
->
-> `- folium=0.7.0 `
->
-> `- python=3.6.8 `
->
-> `- nodejs=11.14.0`
->
-> `- ipywidgets=7.5.0`
->
-> `# Please add pip packages here `
->
-> `# To add pip packages, please comment out the next line `
->
-> `#- pip:`
+```
+channels:
+- conda-forge
+- defaults
+# Please add conda packages here
+dependencies:
+#- fiona=1.8.6
+- geopandas=0.5.1
+- geoplot=0.3.0
+- pysal=1.14.4
+- folium=0.7.0
+- python=3.6.8
+- nodejs=11.14.0
+- ipywidgets=7.5.0
+# Please add pip packages here
+# To add pip packages, please comment out the next line
+#- pip:
+```
 
 As a result of these environment building issues, I had to figure out how to store results in Cloud Object Storage.  Another learning curve.  
 
@@ -58,10 +45,64 @@ As a result of these environment building issues, I had to figure out how to sto
 
 Created Pandas Dataframe.  Eliminated unnecessary columns.  Reduced the file to King County only.  And then created a column called "Premises" which concatenated the address fields which will be used for geocoding:
 
-`WA_KING['Premises'] = WA_KING['Loc Address'].astype(str) + ' , ' +  WA_KING['Loc City'] + ' , ' + WA_KING['Loc St']`
-`WA_KING.head()`
+```
+WA_KING['Premises'] = WA_KING['Loc Address'].astype(str) + ' , ' +  WA_KING['Loc City'] + ' , ' + WA_KING['Loc St']
+WA_KING.head()
+```
 
 ![King County Drinking Establishments](https://github.com/fleason/Coursera_Capstone/blob/master/WA_KING.PNG)
+
+After re-indexing, create csv and upload to COS.
+
+## Geocoding locations
+### [Notebook](https://github.com/fleason/Coursera_Capstone/blob/master/ArcGIS.ipynb)
+
+Download WA_KING.csv and create Dataframe.  Then extract a list of only the Premises addresses and eliminate duplicates (because geocoding costs money.)
+
+```
+PremisesList = WA_KING['Premises'].tolist()
+PremisesList = list(set(PremisesList))
+```
+
+ESRI ArcGIS allows for bulk geocoding.  They recommend about 150 requests at a time.  So the list needs to be broken into chunks of 150.  I created an array of 24 lists:
+
+```
+# How many elements each 
+# list should have 
+n = 150
+
+# using list comprehension 
+PremisesListChunk = [PremisesList[i * n:(i + 1) * n] for i in range((len(PremisesList) + n - 1) // n )] 
+```
+
+Then by hand I fed each of the 24 lists to ArcGIS.  An initial attempt with the Portland data made me exceed my monthly allocation.  So it took some correspondence with customer service to fix the problem.  I spend about $12 of my own money getting this done.  The ArcGIS returns json so I used json_normalize to convert back to a Dataframe.  After defining my credentials this is the code that called the ArcGIS API:
+
+```
+results = batch_geocode(PremisesListChunk[24])
+jresult = json_normalize(results)
+```
+
+ArcGIS returns 62 columns of stuff.  After eliminating information irrelevant to this analysis I need to concatenate the original query from the list so I can do a merge with the Drinking Establishment dataframe.  
+
+```
+PremisesDFChunk = pd.DataFrame(PremisesListChunk[24])
+frames = [PremisesDFChunk, jresult]
+dfsplitconcat = pd.concat(frames, axis=1)
+```
+
+This created 24 dataframes which I then concatenated into one.  
+
+```
+WA_Locations = pd.concat([WA_0,WA_1,WA_1,WA_2,WA_3,WA_4,WA_5,WA_6,WA_7,WA_8,WA_9,WA_10,WA_11,WA_12,WA_13,WA_14,WA_15,WA_16,WA_17,WA_18,WA_19,WA_20,WA_21,WA_22,WA_23,WA_24])
+```
+
+Next, I needed to merge the geocoded information with the original Drinking Establishment dataframe.  This will restore the duplicates that were eliminated for geocoding.  3834 geocoded locations were merged with 4152 drinking establishments.  (I made the assumption that if a drinking establishment had more than one license at a location both licenses should count.  As a drinker, having more options at a location is a benefit.)
+
+`WA_KING_merge = WA_KING.merge(WA_Locations, left_on='Premises', right_on='0')`
+
+I uploaded the merged file to COS as a csv.
+
+
 
 
 
